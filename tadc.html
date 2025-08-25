@@ -150,32 +150,35 @@
   }
 
   // Channel
-  function fetchChannelInfo(channelId) {
-    fetch(`https://subscribercount.app/api/get?platform=youtube&type=channel&id=${channelId}`)
-      .then(res => res.json())
-      .then(data => {
-        subs = data.estSubCount || 0;
-        chanViews = data.estViewCount || 0;
+function fetchChannelInfo(channelId) {
+  fetch(`https://subscribercount.app/api/get?platform=youtube&type=channel&id=${channelId}`)
+    .then(res => res.json())
+    .then(data => {
+      subs = data.estSubCount || 0;
+      chanViews = data.estViewCount || 0;
 
-        document.querySelector(".chan-name").textContent = data.snippet.title;
-        document.querySelector(".chan-handle").textContent = "" + data.snippet.customUrl;
-        const chanImg = document.querySelector(".chan-pfp");
-        chanImg.src = data.snippet.thumbnails.default.url;
-        chanCreated = new Date(data.snippet.publishedAt);
-        document.querySelector(".chan-created span").textContent = "Channel Created At: " + formatDate(chanCreated);
+      document.querySelector(".chan-name").textContent = data.snippet.title;
+      document.querySelector(".chan-handle").textContent = "" + data.snippet.customUrl;
+      const chanImg = document.querySelector(".chan-pfp");
+      chanImg.src = data.snippet.thumbnails.default.url;
+      chanCreated = new Date(data.snippet.publishedAt);
+      document.querySelector(".chan-created span").textContent = "Channel Created At: " + formatDate(chanCreated);
 
-        document.querySelector(".chan-c1").textContent = subs.toLocaleString();
-        document.querySelector(".view-count").textContent = chanViews.toLocaleString();
+      document.querySelector(".chan-c1").textContent = subs.toLocaleString();
+      document.querySelector(".view-count").textContent = chanViews.toLocaleString();
 
-        // apply accent color
-        extractAccentColor(chanImg, (color) => {
-          document.querySelector(".chan-main").style.borderColor = color;
-          document.querySelector(".chan-name").style.color = color;
-          document.querySelector(".chan-handle").style.color = color;
-        });
-      })
-      .catch(err => console.error("Channel fetch error:", err));
-  }
+      // apply accent color
+      extractAccentColor(chanImg, (color) => {
+        document.querySelector(".chan-main").style.borderColor = color;
+        document.querySelector(".chan-name").style.color = color;
+        document.querySelector(".chan-handle").style.color = color;
+      });
+
+      recordSubs();        // ✅ log the new subs value
+      renderSubsGains();   // ✅ update the gains display
+    })
+    .catch(err => console.error("Channel fetch error:", err));
+}
 
   // Video
   function fetchVideoInfo(videoId) {
@@ -260,6 +263,7 @@ function renderSubsGains() {
   setInterval(() => {
     fetchVideoInfo(id);
     fetchChannelInfo(id);
+    renderSubsGains();
     render();
   }, 5000);
 
